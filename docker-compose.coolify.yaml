@@ -121,9 +121,11 @@ services:
       - "${PORT:-20128}"
       - "${API_PORT:-20129}"
 
-    ports:
-      - "${PORT:-20128}:${PORT:-20128}"
-      - "${API_PORT:-20129}:${API_PORT:-20129}"
+    # No host `ports:` here: Coolify's proxy reaches the container through the
+    # exposed ports above, and publishing the same host ports makes a
+    # zero-downtime deploy fail because the old container still holds them.
+    # The app-level health check therefore targets the public domain, not
+    # localhost:20128.
 
     volumes:
       - omniroute-coolify-data:/app/data
