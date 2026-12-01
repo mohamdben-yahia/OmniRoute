@@ -138,7 +138,10 @@ services:
       start_period: 15s
 
   redis:
-    image: redis:8.8-alpine
+    # 8.12.0-alpine carries the fixes for CVE-2026-23479, CVE-2026-23631 and
+    # CVE-2026-25243. Keep this exact patch tag; the old floating 8.8-alpine
+    # left the deployment exposing the 8.6.x CVEs scanned on 2026-11-26.
+    image: redis:8.12.0-alpine
     restart: unless-stopped
     stop_grace_period: 10s
     command: >
