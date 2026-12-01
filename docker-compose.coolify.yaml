@@ -17,17 +17,15 @@
 
 services:
   omniroute:
-    # Pull the image that .github/workflows/deploy-coolify.yml already built
-    # and pushed, instead of compiling Next.js on the VPS.
-    #
-    # The registry must match the repo Coolify deploys: production builds from
-    # mohamdben-yahia/OmniRoute, whose workflow publishes to
-    # ghcr.io/mohamdben-yahia/omniroute. Pointing at the org package made every
-    # deploy fail with "403 Forbidden" once HotOpenSourcing/OmniRoute was
-    # recreated and its package stopped being public.
-    #
-    # Override OMNIROUTE_IMAGE to pin a specific sha tag for a rollback.
-    image: ${OMNIROUTE_IMAGE:-ghcr.io/mohamdben-yahia/omniroute:latest}
+    # GitHub disabled workflows on the mohamdben-yahia/OmniRoute fork ("due to
+    # the scale of GitHub Actions usage"), so the fork's GHCR image is frozen at
+    # the pre-fix 2026-11-07 build and cannot be refreshed there. Pull the
+    # upstream public image instead: its `next` channel is the lean Wolfi build
+    # carrying nodejs-26 26.13.1-r1 and zlib 1.4-r0, and it ships neither
+    # git/libcurl nor the old Go tls-client. Pinned by OCI index digest
+    # (multi-arch amd64+arm64) for reproducible deploys; override
+    # OMNIROUTE_IMAGE to roll back to another tag or digest.
+    image: ${OMNIROUTE_IMAGE:-ghcr.io/cheaper-inference/omniroute@sha256:fd86023ab2601516e9acf1a7a4b8e070066f1c25fb697529883616d7b559e215}
     pull_policy: always
     restart: unless-stopped
     stop_grace_period: 40s
